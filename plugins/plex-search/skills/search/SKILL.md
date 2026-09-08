@@ -80,15 +80,16 @@ Plex IDs are whatever `resolve` returns for that entity (observed live: e.g. `un
 for aspirin) — do not assume a fixed `COMPOUND:chemblNNN` scheme; always pull the `id` field
 from the `resolve` response rather than constructing it.
 
-## Polling Long-Running Tasks
+## Long-Running Tasks
 
-`guide_agent` and `search_analyst` return a task stub — `{"taskId": ..., "status": "working"}` —
-instead of blocking when a query doesn't complete within ~3 minutes.
+`guide_agent` and `search_analyst` always return a task stub — `{"taskId": ..., "status": "working"}`
+— never a direct result, since both can run from minutes to hours.
 
-- Poll with `task_result(task_id="...")`
-- Poll at most once every 60 seconds — don't tight-loop
-- If still `"working"` after 3 polls within the same turn, stop and tell the user to prompt
-  again later rather than continuing to poll
+Don't poll `task_result` yourself turn by turn — use the **background-task** skill in this
+plugin instead. It runs the whole submit+poll loop as a background script instead of relying
+on repeated manual polling across turns, so it doesn't get abandoned partway through a long
+query. Manual polling with `task_result(task_id=...)` still exists for one-off checks, but
+prefer the background-task skill for anything you expect to take more than ~2 minutes.
 
 ## Presenting Results — Citation and Evidence Preservation
 

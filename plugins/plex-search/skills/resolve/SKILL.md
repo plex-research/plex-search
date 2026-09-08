@@ -96,7 +96,8 @@ compound returns `"id": "unichem:161671"`).
 
 3. search_analyst(query="Analyze kinase selectivity of sorafenib",
                   ids=[sorafenib_id])
-   # search_analyst returns a task stub immediately — poll with task_result(task_id=...)
+   # search_analyst returns a task stub immediately — use the background-task skill
+   # to run it to completion instead of polling task_result manually
 ```
 
 ### Batch resolution
