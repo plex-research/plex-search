@@ -27,7 +27,7 @@ Auth / target resolution:
   --url                 full MCP URL, takes precedence over --cell
   --cell                cell name -> https://<cell>.plexsearch.com/mcp
                         ("prod" or omitted -> https://plexsearch.com/mcp)
-  --api-key             takes precedence over PLEX_MCP_API_KEY env var
+  --api-key             takes precedence over PLEX_API_KEY env var
 """
 import argparse
 import asyncio
@@ -50,9 +50,9 @@ def build_url(args: argparse.Namespace) -> str:
 
 
 def build_headers(args: argparse.Namespace) -> dict:
-    api_key = args.api_key or os.environ.get("PLEX_MCP_API_KEY")
+    api_key = args.api_key or os.environ.get("PLEX_API_KEY")
     if not api_key:
-        sys.exit("No API key: pass --api-key or set PLEX_MCP_API_KEY")
+        sys.exit("No API key: pass --api-key or set PLEX_API_KEY")
     return {"x-api-key": api_key}
 
 

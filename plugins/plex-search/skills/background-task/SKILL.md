@@ -30,7 +30,7 @@ uv run /path/to/plugins/plex-search/skills/background-task/scripts/plex_task_run
   --args '{"query": "Analyze kinase selectivity of imatinib", "ids": ["unichem:161671"]}'
 ```
 
-- Requires `PLEX_MCP_API_KEY` in the environment (or pass `--api-key`). Same value
+- Requires `PLEX_API_KEY` in the environment (or pass `--api-key`). Same value
   used for the `x-api-key` header when the user set up the MCP connection — see the
   `setup` skill in this plugin.
 - `--cell` builds `https://<cell>.plexsearch.com/mcp`; omit for prod, or pass

@@ -34,14 +34,15 @@ into Plex IDs needed by `search_analyst`.
 |---|---|---|---|
 | `"compound"` | Names, SMILES, InChI, ChEMBL IDs | Compound records | Broadest input flexibility |
 | `"target"` | Gene symbols, Entrez Gene IDs | Target records | Use official HGNC symbols |
-| `"gwps"` | Gene symbols | **Perturbation profile** records | NOT gene targets — these are Perturb-Seq profiles |
-| `"gds"` | Gene symbols | **Expression profile** records | NOT gene targets — these are RNA expression profiles |
+| `"gds"` | Gene symbols | **Expression profile** records | NOT gene targets — RNA expression profiles, includes Perturb-Seq |
+| `"proteomic-profile"` | Compound names | **Proteomic profile** records | NOT gene/compound entities — spans `moaa` and `decrypte` datasets |
 
-### Critical: `gwps` and `gds` Categories
+### Critical: `gds` and `proteomic-profile` Categories
 
-These return **profile records**, not the gene/target entities themselves. When a user asks
-about gene perturbation data or RNA expression data, resolve against these categories to get
-the correct profile IDs.
+These return **profile records**, not the gene/target/compound entities themselves. When a user
+asks about gene expression data (including Perturb-Seq) or proteomic profile data, resolve
+against these categories to get the correct profile IDs. There is no separate `gwps` category —
+Perturb-Seq profiles are returned under `gds`.
 
 ## Interpreting Results
 
@@ -75,7 +76,10 @@ resolve(terms=["aspirin"])
 resolve(terms=["CC(=O)Oc1ccccc1C(=O)O"], category="compound")
 
 # Resolve Perturb-Seq profiles for a gene
-resolve(terms=["TP53"], category="gwps")
+resolve(terms=["TP53"], category="gds")
+
+# Resolve proteomic profiles for a compound
+resolve(terms=["vorinostat"], category="proteomic-profile")
 ```
 
 ## ID Format

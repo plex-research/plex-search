@@ -7,7 +7,7 @@ LLM tool plugins for the [Plex Search](https://plexsearch.com) scientific resear
 ### Claude Code (plugin)
 
 ```bash
-claude plugin marketplace add plex-research/plex-mcp && claude plugin install plex-search@plex-research
+claude plugin marketplace add plex-research/plex-mcp && claude plugin install plex-search@plex-mcp
 ```
 
 Then run `/plex-search:setup` to configure your MCP connection.
@@ -83,6 +83,7 @@ Settings → Connected Apps → add MCP server manually:
 | **Setup** | `/plex-search:setup` | Configure MCP server connection |
 | **Search** | `/plex-search:search` | Guide for `guide_agent` and `search_analyst` |
 | **Resolve** | `/plex-search:resolve` | Entity resolution — names to Plex IDs |
+| **Background Task** | `/plex-search:background-task` | Run long-running `guide_agent`/`search_analyst` calls to completion without manual polling |
 
 ## MCP Server URLs
 

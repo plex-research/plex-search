@@ -16,11 +16,12 @@ Authentication: API key via `x-api-key` header, or OAuth.
 Convert entity names to Plex IDs. Required before `search_analyst`, optional before `guide_agent`.
 
 - `terms`: array of names (gene symbols, compound names, SMILES, ChEMBL IDs)
-- `category` (optional): `"compound"`, `"target"`, `"gwps"` (Perturb-Seq profiles), `"gds"` (RNA profiles)
+- `category` (optional): `"compound"`, `"target"`, `"gds"` (RNA profiles, includes Perturb-Seq), `"proteomic-profile"` (proteomic profiles, spans `moaa`/`decrypte`)
 
 Category notes:
-- `gwps` returns perturbation profile records, not gene targets
-- `gds` returns expression profile records, not gene targets
+- `gds` returns expression profile records, not gene targets. There is no separate `gwps`
+  category — Perturb-Seq profiles are returned under `gds`.
+- `proteomic-profile` returns proteomic profile records, not compound entities
 
 Match quality: `resolved-definitive` > `resolved` > `keyword` > `completion` > `fts`
 
