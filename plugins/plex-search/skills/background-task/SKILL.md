@@ -20,6 +20,22 @@ what any single turn or conversation can wait on.
 Instead, delegate the whole submit+poll loop to a script and run it in the
 background.
 
+## Prerequisites
+
+Requires [`uv`](https://docs.astral.sh/uv/getting-started/installation/) — the script's
+shebang (`#!/usr/bin/env -S uv run --script`) uses `uv`'s inline PEP 723 dependency block to
+install `fastmcp` on first run, no separate `pip install` step needed. This works as-is on
+macOS/Linux/WSL.
+
+**Windows without `uv`:** the shebang form doesn't work, and the `python`/`python3` aliases
+often resolve to non-functional Microsoft Store stubs. Use the Python launcher instead:
+
+```powershell
+py -3 -m pip install --user "fastmcp>=2.14,<3"
+py -3 /path/to/plugins/plex-search/skills/background-task/scripts/plex_task_run.py \
+  --tool guide_agent --args '{"query": "..."}'
+```
+
 ## How to use it
 
 Call the wrapper script via the Bash tool with `run_in_background: true`:

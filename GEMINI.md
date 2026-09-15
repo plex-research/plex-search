@@ -42,7 +42,7 @@ Structured analysis over pre-executed search results. Requires valid Plex IDs fr
 - `find_related` (optional): discover related entities beyond direct matches
 
 ### task_result
-Poll for the result of a long-running `guide_agent` or `search_analyst` call that returned a task stub (`{"taskId": ..., "status": "working"}`).
+Poll for the result of a long-running `guide_agent` or `search_analyst` call that returned a task stub (`{"taskId": ..., "status": "working"}`). Prefer running `plex_task_run.py` (see Task Polling below) over polling this manually — a manual loop is unreliable for queries that outlast a single turn.
 
 - `task_id`: the `taskId` from the task stub
 - Poll at most once every 60 seconds — don't tight-loop
@@ -50,7 +50,26 @@ Poll for the result of a long-running `guide_agent` or `search_analyst` call tha
 
 ## Task Polling
 
-`guide_agent` and `search_analyst` return a task stub immediately: `{"taskId": "...", "status": "working", "message": "..."}`. Call `task_result(task_id=<taskId>)` every 30–60 seconds until you get a non-stub string result; after a few polls without completion, give the user the `taskId` and ask them to prompt again later.
+`guide_agent` and `search_analyst` return a task stub immediately: `{"taskId": "...", "status": "working", "message": "..."}`. Don't poll `task_result` yourself turn by turn — run the submit+poll loop as a background script instead:
+
+```bash
+uv run plugins/plex-search/skills/background-task/scripts/plex_task_run.py \
+  --tool search_analyst --cell beta \
+  --args '{"query": "...", "ids": [...]}'
+```
+
+Requires `PLEX_API_KEY` in the environment (or pass `--api-key`) — same value used for the
+`x-api-key` header. Requires `uv`; on Windows without `uv`, use
+`py -3 -m pip install --user "fastmcp>=2.14,<3"` then invoke the script with `py -3` instead.
+Prints the final JSON payload to stdout when it completes, fails, or times out — run it in the
+background (e.g. `&`, a job-control mechanism, or your agent's background-execution feature) so
+it isn't tied to a single turn.
+
+If you already have a `taskId` from a direct call, resume polling it instead of resubmitting:
+`uv run .../plex_task_run.py --resume-task-id <taskId> --cell beta`.
+
+Manual `task_result(task_id=...)` polling still works for one-off checks expected to finish in
+under ~2 minutes.
 
 ## Workflows
 
