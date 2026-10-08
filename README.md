@@ -92,6 +92,22 @@ Settings → Connected Apps → add MCP server manually:
 | Production | `https://plexsearch.com/mcp` |
 | Customer cell | `https://<cell>.plexsearch.com/mcp` |
 
+## Version Compatibility
+
+Plex deployments on the `9.1.391x` line and the `10.x` line answer MCP calls
+differently once a tool needs chat/analysis (`guide_agent`, `search_analyst`):
+
+| Cell version | Chat turn goes to | Result endpoints (`/export`, `/evidence`, `/network`, `/connected`) |
+|---|---|---|
+| `10.x` (PLEX-6260+) | `POST /chat` / `/chat/sse` | Dedicated endpoints, take a finished search's `search_id` |
+| `9.1.391x` | `POST /search` (with `messages`) | Dedicated endpoints, take a finished search's `search_id` |
+
+Both lines already split the result endpoints out of `/search` (PLEX-3904).
+Only the chat split (PLEX-6260) is 10.x-only so far. MCP tool calls do not
+need to know which line they're hitting: the client tries `POST /chat` first
+and falls back to `POST /search` with `messages` on a 404, so the same
+`guide_agent` / `search_analyst` call works unmodified against either line.
+
 ## Authentication
 
 | Method | How |
