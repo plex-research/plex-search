@@ -94,7 +94,7 @@ compound returns `"id": "unichem:161671"`).
 ### Resolve → Search workflow
 ```
 1. resolve(terms=["sorafenib"], category="compound")
-   → returns id: "unichem:161671"  (observed example; always use the actual id field)
+   → returns id: "unichem:235132"  (observed example; always use the actual id field)
 
 2. sorafenib_id = result[0]["id"]
 

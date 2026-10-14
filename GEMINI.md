@@ -54,7 +54,7 @@ Poll for the result of a long-running `guide_agent` or `search_analyst` call tha
 
 ```bash
 uv run plugins/plex-search/skills/background-task/scripts/plex_task_run.py \
-  --tool search_analyst --cell beta \
+  --tool search_analyst \
   --args '{"query": "...", "ids": [...]}'
 ```
 
@@ -66,7 +66,7 @@ background (e.g. `&`, a job-control mechanism, or your agent's background-execut
 it isn't tied to a single turn.
 
 If you already have a `taskId` from a direct call, resume polling it instead of resubmitting:
-`uv run .../plex_task_run.py --resume-task-id <taskId> --cell beta`.
+`uv run .../plex_task_run.py --resume-task-id <taskId>`.
 
 Manual `task_result(task_id=...)` polling still works for one-off checks expected to finish in
 under ~2 minutes.

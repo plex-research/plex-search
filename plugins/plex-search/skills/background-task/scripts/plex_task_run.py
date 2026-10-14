@@ -17,11 +17,11 @@ calling turn isn't blocked on it either -- the harness notifies on completion
 independent of how long the underlying Plex query takes.
 
 Usage:
-  uv run plex_task_run.py --tool search_analyst --cell beta \
-      --args '{"query": "Analyze kinase selectivity", "ids": ["unichem:161671"]}'
+  uv run plex_task_run.py --tool search_analyst \
+      --args '{"query": "Analyze bioactivity profile of aspirin", "ids": ["unichem:161671"]}'
 
   # Resume polling a task_id from a previous (e.g. timed-out or interrupted) run:
-  uv run plex_task_run.py --resume-task-id <taskId> --cell beta
+  uv run plex_task_run.py --resume-task-id <taskId>
 
 Auth / target resolution:
   --url                 full MCP URL, takes precedence over --cell
@@ -124,11 +124,25 @@ def main():
     p.add_argument("--url")
     p.add_argument("--api-key")
     p.add_argument("--poll-interval", type=float, default=30, help="Seconds between polls (default 30)")
-    p.add_argument("--max-wait", type=float, default=3600, help="Give up after N seconds (default 3600)")
+    p.add_argument(
+        "--max-wait",
+        type=float,
+        default=None,
+        help=(
+            "Give up after N seconds. Default depends on --tool: search_analyst "
+            "typically finishes in 1-2 minutes so defaults to 3600 (1h); guide_agent "
+            "can run for hours so defaults to 14400 (4h). Resuming via "
+            "--resume-task-id with no --tool defaults to 14400 since the original "
+            "tool is unknown."
+        ),
+    )
     args = p.parse_args()
 
     if not args.resume_task_id and (not args.tool or not args.args):
         p.error("--tool and --args are required unless --resume-task-id is given")
+
+    if args.max_wait is None:
+        args.max_wait = 3600 if args.tool == "search_analyst" else 14400
 
     result = asyncio.run(run(args))
     print(json.dumps(result, indent=2))

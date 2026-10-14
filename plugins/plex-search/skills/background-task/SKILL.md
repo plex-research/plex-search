@@ -42,8 +42,8 @@ Call the wrapper script via the Bash tool with `run_in_background: true`:
 
 ```bash
 uv run /path/to/plugins/plex-search/skills/background-task/scripts/plex_task_run.py \
-  --tool search_analyst --cell beta \
-  --args '{"query": "Analyze kinase selectivity of imatinib", "ids": ["unichem:161671"]}'
+  --tool search_analyst \
+  --args '{"query": "Analyze bioactivity profile of aspirin", "ids": ["unichem:161671"]}'
 ```
 
 - Requires `PLEX_API_KEY` in the environment (or pass `--api-key`). Same value
@@ -52,8 +52,9 @@ uv run /path/to/plugins/plex-search/skills/background-task/scripts/plex_task_run
 - `--cell` builds `https://<cell>.plexsearch.com/mcp`; omit for prod, or pass
   `--url` for a fully custom endpoint.
 - The script submits the tool call, then loops on `task_result` (default: every
-  30s, gives up after 3600s) entirely in the subprocess — no LLM turn is needed to
-  keep it going.
+  30s) entirely in the subprocess — no LLM turn is needed to keep it going. It
+  gives up after 3600s (1h) for `search_analyst`, 14400s (4h) for `guide_agent`
+  (override with `--max-wait`).
 - Prints the final JSON payload to stdout when it completes, fails, or times out.
 
 Because it runs via `run_in_background`, you get a completion notification when
@@ -66,7 +67,7 @@ If a direct `guide_agent`/`search_analyst` call (not through this script) alread
 returned a task stub and you'd rather not resubmit, resume polling it directly:
 
 ```bash
-uv run .../plex_task_run.py --resume-task-id <taskId> --cell beta
+uv run .../plex_task_run.py --resume-task-id <taskId>
 ```
 
 ## When NOT to use this

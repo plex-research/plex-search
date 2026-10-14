@@ -2,5 +2,27 @@
   "name": "plex-search",
   "description": "Skills for using the Plex Search MCP server — entity resolution, scientific search, and AI-guided research analysis.",
   "version": "1.0.0",
-  "contextFileName": "GEMINI.md"
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "plex": {
+      "httpUrl": "${PLEX_MCP_URL:-https://plexsearch.com/mcp}",
+      "headers": {
+        "x-api-key": "$PLEX_API_KEY"
+      }
+    }
+  },
+  "settings": [
+    {
+      "name": "Plex API Key",
+      "description": "API key for the Plex Search MCP server (Account Settings → API Keys → Generate MCP key). Leave blank if your deployment uses OAuth instead.",
+      "envVar": "PLEX_API_KEY",
+      "sensitive": true
+    },
+    {
+      "name": "Plex MCP URL",
+      "description": "Override the MCP server URL for a customer cell, e.g. https://<cell>.plexsearch.com/mcp. Leave blank for default production.",
+      "envVar": "PLEX_MCP_URL",
+      "sensitive": false
+    }
+  ]
 }

@@ -38,7 +38,7 @@ Use when the user wants to:
 guide_agent(query="What are the known targets of imatinib and their associated pathways?")
 
 guide_agent(query="Find compounds similar to aspirin with anti-inflammatory activity",
-            limit_categories=["bioactivity"])
+            limit_categories=["target"])
 ```
 
 ### `search_analyst` — Structured Analysis
@@ -73,7 +73,7 @@ search_analyst(query="Analyze bioactivity profile of imatinib",
 
 search_analyst(query="Compare target overlap between these kinase inhibitors",
                ids=["<imatinib Plex ID>", "<dasatinib Plex ID>"],
-               limit_categories=["bioactivity", "target"])
+               limit_categories=["moa", "target"])
 ```
 
 Plex IDs are whatever `resolve` returns for that entity (observed live: e.g. `unichem:161671`

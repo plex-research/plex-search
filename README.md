@@ -25,7 +25,7 @@ irm https://raw.githubusercontent.com/plex-research/plex-mcp/main/hooks/install.
 Non-interactive:
 ```bash
 bash <(curl -s https://raw.githubusercontent.com/plex-research/plex-mcp/main/hooks/install.sh) \
-  --cell merck-kgaa --auth apikey --key YOUR_KEY
+  --cell acme --auth apikey --key YOUR_KEY
 ```
 
 ### Gemini CLI
@@ -33,6 +33,8 @@ bash <(curl -s https://raw.githubusercontent.com/plex-research/plex-mcp/main/hoo
 ```bash
 gemini extensions install https://github.com/plex-research/plex-mcp
 ```
+
+Prompts for your API key (or leave blank for OAuth) and, optionally, a cell-specific MCP URL — these are stored as the `PLEX_API_KEY`/`PLEX_MCP_URL` extension settings, not plaintext in the manifest.
 
 ### ChatGPT
 
@@ -99,20 +101,20 @@ differently once a tool needs chat/analysis (`guide_agent`, `search_analyst`):
 
 | Cell version | Chat turn goes to | Result endpoints (`/export`, `/evidence`, `/network`, `/connected`) |
 |---|---|---|
-| `10.x` (PLEX-6260+) | `POST /chat` / `/chat/sse` | Dedicated endpoints, take a finished search's `search_id` |
+| `10.x` | `POST /chat` / `/chat/sse` | Dedicated endpoints, take a finished search's `search_id` |
 | `9.1.391x` | `POST /search` (with `messages`) | Dedicated endpoints, take a finished search's `search_id` |
 
-Both lines already split the result endpoints out of `/search` (PLEX-3904).
-Only the chat split (PLEX-6260) is 10.x-only so far. MCP tool calls do not
-need to know which line they're hitting: the client tries `POST /chat` first
-and falls back to `POST /search` with `messages` on a 404, so the same
-`guide_agent` / `search_analyst` call works unmodified against either line.
+Both lines already split the result endpoints out of `/search`. The chat
+split is 10.x-only so far. MCP tool calls do not need to know which line
+they're hitting: the client tries `POST /chat` first and falls back to
+`POST /search` with `messages` on a 404, so the same `guide_agent` /
+`search_analyst` call works unmodified against either line.
 
 ## Authentication
 
 | Method | How |
 |---|---|
-| **API key** | Pass `x-api-key: <key>` header. Get a key: Account Settings → API Keys → Generate MCP key. |
+| **API key** | Pass `x-api-key: <key>` header. Get a key: Profile → API Key. |
 | **OAuth** | No additional headers needed — handled by your MCP client. |
 
 > **Recommendation for Claude Science:** use API key auth. OAuth tokens can silently fail to refresh after a session sits idle; the API key header is regenerated on every request.
