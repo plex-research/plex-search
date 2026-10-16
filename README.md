@@ -36,6 +36,43 @@ gemini extensions install https://github.com/plex-research/plex-mcp
 
 Prompts for your API key (or leave blank for OAuth) and, optionally, a cell-specific MCP URL — these are stored as the `PLEX_API_KEY`/`PLEX_MCP_URL` extension settings, not plaintext in the manifest.
 
+Manual alternative (bypasses the extension):
+
+```bash
+gemini mcp add plex-search https://plexsearch.com/mcp -t http -H "x-api-key: $PLEX_API_KEY" -s user
+```
+
+> **Caution:** unlike the extension (above) or codex's `env_http_headers` (an env var reference), `gemini mcp add -H` resolves the shell variable immediately and writes the literal header value into `~/.gemini/settings.json` in plaintext. Treat that file as a secret once you've added an API-key header this way.
+
+First run in a given project directory also prompts to trust the workspace folder (required before MCP servers are enabled), and — same as codex — each MCP tool call needs an interactive "Allow once / Allow for session / Allow all server tools for session" confirmation. No flag exists to pre-approve either for headless/non-interactive use.
+
+### Codex CLI
+
+```bash
+codex mcp add plex-search --url https://plexsearch.com/mcp
+```
+
+This probes the server's OAuth discovery metadata and launches a browser login immediately — before any header auth is configured. For OAuth, you're done.
+
+For API key auth instead, drop the cached OAuth session and point codex at a header env var:
+
+```bash
+codex mcp logout plex-search
+```
+
+Then add to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.plex-search.env_http_headers]
+"x-api-key" = "PLEX_API_KEY"
+```
+
+(There's no `codex mcp add` flag for arbitrary headers — `--bearer-token-env-var` only sets `Authorization: Bearer`. `env_http_headers` must be hand-added to the config file.)
+
+Export `PLEX_API_KEY` in your shell before running codex. `codex mcp list` should then show `Auth: Not logged in` (no OAuth session) with the header still applied per-request.
+
+> **Note:** codex requires interactive approval for every MCP tool call, each session (or "always allow" if you choose to persist it) — there's no way to pre-trust a server for unattended/non-interactive (`codex exec`) runs.
+
 ### ChatGPT
 
 Settings → Connected Apps → add MCP server manually:
