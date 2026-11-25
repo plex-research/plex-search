@@ -22,6 +22,16 @@ background.
 
 ## Prerequisites
 
+This skill is part of the `plex-search` plugin, and the script it runs is in this skill's own
+`scripts/` directory. In the commands below, `/path/to/plugins/plex-search/` stands for the
+installed plugin's root directory. If this skill or the script is not available (for example
+only the `search` and `resolve` skills were installed), tell the user the full `plex-search`
+plugin needs to be installed instead of improvising a replacement.
+
+Runtime requirements: `uv` (below), `PLEX_API_KEY` in the environment (or `--api-key`), outbound
+HTTPS access to `plexsearch.com` (or `<cell>.plexsearch.com`), and a Bash tool that can run
+commands with `run_in_background: true`.
+
 Requires [`uv`](https://docs.astral.sh/uv/getting-started/installation/) — the script's
 shebang (`#!/usr/bin/env -S uv run --script`) uses `uv`'s inline PEP 723 dependency block to
 install `fastmcp` on first run, no separate `pip install` step needed. This works as-is on

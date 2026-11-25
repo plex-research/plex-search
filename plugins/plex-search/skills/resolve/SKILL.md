@@ -104,6 +104,10 @@ compound returns `"id": "unichem:161671"`).
    # to run it to completion instead of polling task_result manually
 ```
 
+The background-task skill is part of the same `plex-search` plugin as this skill. If it (or its
+script) is not available, tell the user the full `plex-search` plugin needs to be installed
+instead of improvising a replacement for the script.
+
 ### Batch resolution
 Resolve multiple entities in a single call rather than one at a time:
 ```

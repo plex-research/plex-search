@@ -12,6 +12,12 @@ claude plugin marketplace add plex-research/plex-mcp && claude plugin install pl
 
 Then run `/plex-search:setup` to configure your MCP connection.
 
+### claude.ai / other hosts that load skills
+
+Install the `plex-search` plugin as a whole. Its skills depend on each other: `search` and `resolve` hand long-running queries to the `background-task` skill, which runs the script in its own folder (`skills/background-task/scripts/plex_task_run.py`). Uploading individual `SKILL.md` files (for example only `search` and `resolve`) does not include that script, so long-running `guide_agent` / `search_analyst` calls cannot be run to completion that way.
+
+The route confirmed to work in claude.ai is to add the Plex plugin marketplace (`plex-mcp`) and install `plex-search` from it. The exact claude.ai steps (where to add the marketplace, what source to enter) are not documented here yet. The script's runtime requirements are listed in the `background-task` skill.
+
 ### Any tool (install script)
 
 ```bash

@@ -91,6 +91,11 @@ on repeated manual polling across turns, so it doesn't get abandoned partway thr
 query. Manual polling with `task_result(task_id=...)` still exists for one-off checks, but
 prefer the background-task skill for anything you expect to take more than ~2 minutes.
 
+The background-task skill and its script ship in the same `plex-search` plugin as this skill.
+If this skill was installed or uploaded on its own and background-task (or its script) is not
+available, tell the user the full `plex-search` plugin needs to be installed (see the plugin
+README) instead of improvising a replacement for the script.
+
 ## Presenting Results — Citation and Evidence Preservation
 
 **Never summarize away citations, references, or evidence links from tool results.**
