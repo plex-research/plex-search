@@ -1,17 +1,18 @@
 {
-  "$schema": "https://claudemarketplaces.com/schema/marketplace.json",
   "name": "plex-mcp",
   "owner": {
-    "name": "Plex Research",
-    "url": "https://github.com/plex-research"
+    "name": "Plex Research"
   },
-  "description": "LLM tool plugins for the Plex Search scientific research platform",
-  "version": "1.0.0",
+  "metadata": {
+    "description": "LLM tool plugins for the Plex Search scientific research platform",
+    "version": "1.0.0"
+  },
   "plugins": [
     {
       "name": "plex-search",
       "source": "./plugins/plex-search",
-      "category": "Research"
+      "category": "Research",
+      "description": "Skills for using the Plex Search MCP server and REST API — entity resolution, scientific search, AI-guided research analysis, and scripted API access."
     }
   ]
 }
