@@ -2,7 +2,7 @@
 # Writes MCP server config for Claude Code
 #
 # Usage:
-#   irm https://raw.githubusercontent.com/plex-research/plex-mcp/main/hooks/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/plex-research/plex-search/main/hooks/install.ps1 | iex
 #   .\hooks\install.ps1
 #   .\hooks\install.ps1 -Cell acme -Auth apikey -Key YOUR_KEY
 #   $env:PLEX_API_KEY = "YOUR_KEY"; .\hooks\install.ps1 -Cell acme -Auth apikey

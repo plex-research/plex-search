@@ -7,7 +7,7 @@ LLM tool plugins for the [Plex Search](https://plexsearch.com) scientific resear
 ### Claude Code (plugin)
 
 ```bash
-claude plugin marketplace add plex-research/plex-mcp && claude plugin install plex-search@plex-mcp
+claude plugin marketplace add plex-research/plex-search && claude plugin install plex-search@plex
 ```
 
 Then run `/plex-search:setup` to configure your MCP connection.
@@ -16,28 +16,28 @@ Then run `/plex-search:setup` to configure your MCP connection.
 
 Install the `plex-search` plugin as a whole. Its skills depend on each other: `search` and `resolve` hand long-running queries to the `background-task` skill, which runs the script in its own folder (`skills/background-task/scripts/plex_task_run.py`). Uploading individual `SKILL.md` files (for example only `search` and `resolve`) does not include that script, so long-running `guide_agent` / `search_analyst` calls cannot be run to completion that way.
 
-The route confirmed to work in claude.ai is to add the Plex plugin marketplace (`plex-mcp`) and install `plex-search` from it. The exact claude.ai steps (where to add the marketplace, what source to enter) are not documented here yet. The script's runtime requirements are listed in the `background-task` skill.
+The route confirmed to work in claude.ai is to add the Plex plugin marketplace (`plex`) and install `plex-search` from it. The exact claude.ai steps (where to add the marketplace, what source to enter) are not documented here yet. The script's runtime requirements are listed in the `background-task` skill.
 
 ### Any tool (install script)
 
 ```bash
 # macOS / Linux / WSL
-bash <(curl -s https://raw.githubusercontent.com/plex-research/plex-mcp/main/hooks/install.sh)
+bash <(curl -s https://raw.githubusercontent.com/plex-research/plex-search/main/hooks/install.sh)
 
 # Windows PowerShell
-irm https://raw.githubusercontent.com/plex-research/plex-mcp/main/hooks/install.ps1 | iex
+irm https://raw.githubusercontent.com/plex-research/plex-search/main/hooks/install.ps1 | iex
 ```
 
 Non-interactive:
 ```bash
-bash <(curl -s https://raw.githubusercontent.com/plex-research/plex-mcp/main/hooks/install.sh) \
+bash <(curl -s https://raw.githubusercontent.com/plex-research/plex-search/main/hooks/install.sh) \
   --cell acme --auth apikey --key YOUR_KEY
 ```
 
 ### Gemini CLI
 
 ```bash
-gemini extensions install https://github.com/plex-research/plex-mcp
+gemini extensions install https://github.com/plex-research/plex-search
 ```
 
 Prompts for your API key (or leave blank for OAuth) and, optionally, a cell-specific MCP URL — these are stored as the `PLEX_API_KEY`/`PLEX_MCP_URL` extension settings, not plaintext in the manifest.

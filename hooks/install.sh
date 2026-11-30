@@ -3,7 +3,7 @@
 # Writes MCP server config for Claude Code, ChatGPT desktop, or any tool using ~/.claude.json
 #
 # Usage:
-#   bash <(curl -s https://raw.githubusercontent.com/plex-research/plex-mcp/main/hooks/install.sh)
+#   bash <(curl -s https://raw.githubusercontent.com/plex-research/plex-search/main/hooks/install.sh)
 #   bash hooks/install.sh
 #   bash hooks/install.sh --cell acme --auth apikey --key YOUR_KEY
 #   PLEX_API_KEY=YOUR_KEY bash hooks/install.sh --cell acme --auth apikey   # avoids shell history
