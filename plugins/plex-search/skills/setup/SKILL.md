@@ -2,7 +2,7 @@
 name: setup
 description: >
   Connect to the Plex Search MCP server. In Claude Code, walks through server URL,
-  authentication method (API key or OAuth), and writes the mcpServers config entry.
+  authentication method (OAuth, or an API key as a fallback), and writes the mcpServers config entry.
   In claude.ai or Cowork, walks through adding Plex as a custom connector.
   Use when user says "set up plex", "connect to plex", "configure plex mcp", or
   needs to add/change their Plex MCP connection.
@@ -44,8 +44,9 @@ Ask the user for:
    - If not provided (default production): `https://plexsearch.com/mcp`
 
 2. **Authentication method** — how they authenticate with Plex:
-   - **API key**: they have an `x-api-key` value to include as a header
-   - **OAuth**: they use OAuth (no additional config needed in the MCP entry)
+   - **OAuth** (recommended): Claude Code opens a browser to sign in to Plex the first time
+     it connects. No key goes in the config.
+   - **API key**: only if they cannot use OAuth, for example on a headless machine.
 
 3. **Server name** — what to call this MCP entry in their config.
    - Default: `plex` (or `plex-<cell>` if cell-specific)
@@ -54,23 +55,7 @@ Ask the user for:
 
 Add an entry to `~/.claude.json` under `mcpServers`:
 
-### API key authentication
-
-```json
-{
-  "mcpServers": {
-    "plex": {
-      "type": "http",
-      "url": "https://plexsearch.com/mcp",
-      "headers": {
-        "x-api-key": "<their-api-key>"
-      }
-    }
-  }
-}
-```
-
-### OAuth authentication
+### OAuth authentication (recommended)
 
 ```json
 {
@@ -82,6 +67,28 @@ Add an entry to `~/.claude.json` under `mcpServers`:
   }
 }
 ```
+
+After the restart, run `/mcp`, select the server, and sign in to Plex in the browser.
+
+### API key authentication
+
+```json
+{
+  "mcpServers": {
+    "plex": {
+      "type": "http",
+      "url": "https://plexsearch.com/mcp",
+      "headers": {
+        "x-api-key": "YOUR_API_KEY"
+      }
+    }
+  }
+}
+```
+
+Write the entry with the placeholder `YOUR_API_KEY`. Tell the user to open `~/.claude.json` and
+replace the placeholder with their key themselves (Plex Search > Profile > API Key). Do not ask
+for the key in the chat, and do not read, print or copy it.
 
 Use `https://<cell>.plexsearch.com/mcp` as the URL if the user gave a cell name.
 
