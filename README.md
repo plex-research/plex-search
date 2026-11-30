@@ -129,6 +129,7 @@ Settings → Connected Apps → add MCP server manually:
 | **Search** | `/plex-search:search` | Guide for `guide_agent` and `search_analyst` |
 | **Resolve** | `/plex-search:resolve` | Entity resolution — names to Plex IDs |
 | **Background Task** | `/plex-search:background-task` | Run long-running `guide_agent`/`search_analyst` calls to completion without manual polling |
+| **API** | `/plex-search:api` | Plex Search REST API with a tested Python client — batches, scripts, notebooks, exact search settings, exports |
 
 ## MCP Server URLs
 
