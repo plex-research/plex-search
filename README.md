@@ -16,7 +16,14 @@ Then run `/plex-search:setup` to configure your MCP connection.
 
 Install the `plex-search` plugin as a whole. Its skills depend on each other: `search` and `resolve` hand long-running queries to the `background-task` skill, which runs the script in its own folder (`skills/background-task/scripts/plex_task_run.py`). Uploading individual `SKILL.md` files (for example only `search` and `resolve`) does not include that script, so long-running `guide_agent` / `search_analyst` calls cannot be run to completion that way.
 
-The route confirmed to work in claude.ai is to add the Plex plugin marketplace (`plex`) and install `plex-search` from it. The exact claude.ai steps (where to add the marketplace, what source to enter) are not documented here yet. The script's runtime requirements are listed in the `background-task` skill.
+In claude.ai or Cowork:
+
+1. Go to **Customize → Plugins → Add → Add marketplace**, enter `plex-research/plex-search`, and install `plex-search` from it.
+2. Add the Plex MCP server as a custom connector: **Settings → Connectors → Add custom connector**, URL `https://plexsearch.com/mcp` (or `https://<cell>.plexsearch.com/mcp`), then **Connect** and sign in. Custom connectors use OAuth; an API-key header is not supported. On Team and Enterprise plans, an Owner adds the connector for the organization first.
+
+Use **Add marketplace**, not the organization's **Sync from GitHub** option. Sync from GitHub only accepts private or internal repositories, so it cannot read this public repository.
+
+The `background-task` script's runtime requirements are listed in that skill.
 
 ### Any tool (install script)
 

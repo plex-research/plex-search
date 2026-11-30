@@ -1,15 +1,39 @@
 ---
 name: setup
 description: >
-  Configure the Plex Search MCP server in Claude Code. Walks through server URL,
+  Connect to the Plex Search MCP server. In Claude Code, walks through server URL,
   authentication method (API key or OAuth), and writes the mcpServers config entry.
+  In claude.ai or Cowork, walks through adding Plex as a custom connector.
   Use when user says "set up plex", "connect to plex", "configure plex mcp", or
   needs to add/change their Plex MCP connection.
 ---
 
 # Plex Search MCP Setup
 
-Configure Claude Code to connect to the Plex Search platform.
+Connect Claude to the Plex Search platform. The steps depend on where Claude runs:
+
+- **Claude Code** (CLI, IDE, desktop Code tab): write an `mcpServers` entry. See "Gather
+  Information" and the sections after it.
+- **claude.ai or Cowork**: there is no local config file to write. Add Plex as a custom
+  connector instead. See "claude.ai and Cowork" below.
+
+If you are not sure which one the user is in, ask.
+
+## claude.ai and Cowork
+
+Tell the user to add Plex as a custom connector. Do not try to write a config file.
+
+1. Open **Settings → Connectors** and select **Add custom connector**.
+   On a Team or Enterprise plan, an Owner adds the connector for the organization first.
+   Members then connect to it from their own Connectors settings.
+2. Name: `Plex`. URL: `https://plexsearch.com/mcp`, or `https://<cell>.plexsearch.com/mcp`
+   if their organization has its own cell (see "Cell-Specific Examples").
+3. Select **Add**, then **Connect**, and sign in to Plex when the browser asks.
+   Custom connectors use OAuth. An `x-api-key` header is not supported here.
+4. In a chat, turn on the Plex connector in the tools menu, then verify as described in
+   "Verify Connection".
+
+## Claude Code
 
 ## Gather Information
 
@@ -37,7 +61,7 @@ Add an entry to `~/.claude.json` under `mcpServers`:
   "mcpServers": {
     "plex": {
       "type": "http",
-      "url": "https://(tenant-id.)?plexsearch.com/mcp",
+      "url": "https://plexsearch.com/mcp",
       "headers": {
         "x-api-key": "<their-api-key>"
       }
@@ -53,15 +77,17 @@ Add an entry to `~/.claude.json` under `mcpServers`:
   "mcpServers": {
     "plex": {
       "type": "http",
-      "url": "https://(tenant-id.)?plexsearch.com/mcp"
+      "url": "https://plexsearch.com/mcp"
     }
   }
 }
 ```
 
+Use `https://<cell>.plexsearch.com/mcp` as the URL if the user gave a cell name.
+
 ## Verify Connection
 
-After writing the config, tell the user to restart Claude Code, then test with:
+In Claude Code, tell the user to restart Claude Code after writing the config. Then test with:
 
 ```
 Use the plex resolve tool to look up "aspirin"
