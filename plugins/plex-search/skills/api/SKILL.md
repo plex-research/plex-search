@@ -72,29 +72,41 @@ header `x-api-key`. Keep it secret:
 
 **Check the version, don't assume it.** `GET /api/version` (no key) reports what a host is running
 Behavior changes between releases, so when something here
-seems wrong, compare against `GET /api/openapi.json` (needs the key), which matches the running server.
+seems wrong, tell the user and suggest they check the API reference at `/api/ui/` on that host.
 
 ## Writing the client code
 
-Use Plex's published sample client rather than writing your own. Download
-`https://plexsearch.com/api_client.py` and `https://plexsearch.com/sseclient.py` into the same
-folder (the developer page links them). It needs only `requests` and encodes the rules below: one term per resolve, options in the query string,
-the 201/202 retry, client-side category filtering, retries and the 4-request cap, the
-`search_id` hand-off, and agent calls with history.
+Write the few calls the task needs with `requests`, following the rules below. Don't download or run
+code from elsewhere. If the user wants a ready-made client, point them to the sample client on the
+Plex developer page (plexsearch.com/developer) to download and review themselves.
+
+A minimal resolve and search:
 
 ```python
-from api_client import Plex
+import time, requests
+BASE = "https://plexsearch.com/api"            # beta: https://beta.plexsearch.com/api
+s = requests.Session()
+s.headers.update({"x-api-key": "YOUR_API_KEY", "content-type": "application/json"})
 
-plex = Plex(key="YOUR_API_KEY")   # production; Plex("beta", key=...) or a cell URL
-ids = plex.resolve_terms(["aspirin", "BRD4", "lung cancer"])
-res = plex.search(["unichem:161671"], categories=["target"], top=10)   # server's default similarity
-paths = plex.evidence(None, "entrezgene:5743", search_id=res["search_id"])
-answer = plex.ask_analyst("Identify the primary targets of this compound.", ids=["unichem:161671"])
+def resolve(term, category=None):               # one term per request (rule 2)
+    r = s.post(f"{BASE}/suggestions", params={"category": category} if category else None,
+               json={"terms": [term]})
+    r.raise_for_status()
+    return (r.json() or [None])[0]
+
+def search(ids, categories, top=10, **opts):    # options in the query string (rule 4)
+    params = {"page_size": top, **opts}
+    while True:                                 # 201/202: still computing (rule 6)
+        r = s.post(f"{BASE}/search", params=params, json={"ids": ids}, timeout=120)
+        if r.status_code == 200:
+            data = r.json()
+            break
+        if r.status_code not in (201, 202):
+            r.raise_for_status()
+        time.sleep(3)
+    data["results"] = {c: v[:top] for c, v in (data.get("results") or {}).items() if c in categories}  # rule 9
+    return data                                  # keep data["search_id"] for evidence/export (rule 13)
 ```
-
-`python3 api_client.py --help` lists the same operations as a command line (`resolve`, `search`,
-`evidence`, `export`, `ask`, `version`, ...; `--host beta` for beta). Where the client and the rules
-below disagree, the rules win; tell the user.
 
 **One search per entity.** Passing several IDs to one search request runs a single
 *combined* search with one joint ranking. When the user wants results for each entity (top targets of each of
@@ -103,9 +115,8 @@ below disagree, the rules win; tell the user.
 Every client call returns plain dicts and lists, so save large results to a file and summarize them rather than
 printing raw JSON into the conversation.
 
-**Code you hand to the user must run on its own.** Ship `api_client.py` and `sseclient.py` next to
-their script (or write the few calls they need with `requests`), not a file that only exists in this
-session.
+**Code you hand to the user must run on its own.** Put the calls they need in their script, not in a
+file that only exists in this session.
 
 **Long jobs.** First searches of rarely searched IDs can take minutes each, and an agent takes minutes per
 question. Write the work as a script that prints a line per entity as it finishes and appends each finished
@@ -234,8 +245,7 @@ The mechanics:
 3. `DELETE /api/stream/{stream_id}` stops the turn and any sub-agents.
    `POST /api/agent/{agent_id}/cancel` is deprecated.
 
-## The live spec is authoritative
+## When this skill is out of date
 
-`GET /api/openapi.json` (needs the key; browsable at `/api/ui/`) matches the running server. If anything here,
-or on the public developer page, disagrees with it, trust the spec, and tell the user which rule above no longer
-holds.
+The API reference at `/api/ui/` on each host describes the running server. If the user reports that a
+rule above no longer matches it, believe their report, adjust the code, and say which rule changed.

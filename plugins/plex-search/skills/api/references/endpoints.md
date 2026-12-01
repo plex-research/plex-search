@@ -3,8 +3,8 @@
 Base URLs: `https://plexsearch.com/api` (production) and `https://beta.plexsearch.com/api` (beta). Every call needs
 the header `x-api-key: YOUR_API_KEY` except `GET /version`.
 
-Versions change often. Check what a host runs with `GET /version`, and when something below disagrees with the
-server, trust `GET /openapi.json` (needs the key; also browsable at `/api/ui/`). Last checked against production
+Versions change often. Check what a host runs with `GET /version`; the API reference at `/api/ui/` on each host
+describes the running server. Last checked against production
 10.0.97 and beta 10.0.100.
 
 ## Contents
