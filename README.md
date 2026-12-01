@@ -14,16 +14,12 @@ Then run `/plex-search:setup` to configure your MCP connection.
 
 ### claude.ai / other hosts that load skills
 
-Install the `plex-search` plugin as a whole. Its skills depend on each other: `search` and `resolve` hand long-running queries to the `background-task` skill, which runs the script in its own folder (`skills/background-task/scripts/plex_task_run.py`). Uploading individual `SKILL.md` files (for example only `search` and `resolve`) does not include that script, so long-running `guide_agent` / `search_analyst` calls cannot be run to completion that way.
-
 In claude.ai or Cowork:
 
 1. Go to **Customize → Plugins → Add → Add marketplace**, enter `plex-research/plex-search`, and install `plex-search` from it.
 2. Add the Plex MCP server as a custom connector: **Settings → Connectors → Add custom connector**, URL `https://plexsearch.com/mcp` (or `https://<cell>.plexsearch.com/mcp`), then **Connect** and sign in. Custom connectors use OAuth; an API-key header is not supported. On Team and Enterprise plans, an Owner adds the connector for the organization first.
 
 Use **Add marketplace**, not the organization's **Sync from GitHub** option. Sync from GitHub only accepts private or internal repositories, so it cannot read this public repository.
-
-The `background-task` script's runtime requirements are listed in that skill.
 
 ### Any tool (install script)
 
@@ -135,7 +131,6 @@ Settings → Connected Apps → add MCP server manually:
 | **Setup** | `/plex-search:setup` | Configure MCP server connection |
 | **Search** | `/plex-search:search` | Guide for `guide_agent` and `search_analyst` |
 | **Resolve** | `/plex-search:resolve` | Entity resolution — names to Plex IDs |
-| **Background Task** | `/plex-search:background-task` | Run long-running `guide_agent`/`search_analyst` calls to completion without manual polling |
 | **API** | `/plex-search:api` | Plex Search REST API with a tested Python client — batches, scripts, notebooks, exact search settings, exports |
 
 ## MCP Server URLs

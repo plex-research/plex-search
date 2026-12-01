@@ -100,13 +100,8 @@ compound returns `"id": "unichem:161671"`).
 
 3. search_analyst(query="Analyze kinase selectivity of sorafenib",
                   ids=[sorafenib_id])
-   # search_analyst returns a task stub immediately — use the background-task skill
-   # to run it to completion instead of polling task_result manually
+   # long-running: see "Long-Running Tasks" in the search skill
 ```
-
-The background-task skill is part of the same `plex-search` plugin as this skill. If it (or its
-script) is not available, tell the user the full `plex-search` plugin needs to be installed
-instead of improvising a replacement for the script.
 
 ### Batch resolution
 Resolve multiple entities in a single call rather than one at a time:

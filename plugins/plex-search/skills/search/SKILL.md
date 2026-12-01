@@ -82,19 +82,15 @@ from the `resolve` response rather than constructing it.
 
 ## Long-Running Tasks
 
-`guide_agent` and `search_analyst` always return a task stub — `{"taskId": ..., "status": "working"}`
-— never a direct result, since both can run from minutes to hours.
+`guide_agent` and `search_analyst` can run from minutes to hours.
 
-Don't poll `task_result` yourself turn by turn — use the **background-task** skill in this
-plugin instead. It runs the whole submit+poll loop as a background script instead of relying
-on repeated manual polling across turns, so it doesn't get abandoned partway through a long
-query. Manual polling with `task_result(task_id=...)` still exists for one-off checks, but
-prefer the background-task skill for anything you expect to take more than ~2 minutes.
-
-The background-task skill and its script ship in the same `plex-search` plugin as this skill.
-If this skill was installed or uploaded on its own and background-task (or its script) is not
-available, tell the user the full `plex-search` plugin needs to be installed (see the plugin
-README) instead of improvising a replacement for the script.
+- If your client supports MCP tasks (Claude Code v2.1.304+ and other hosts on protocol
+  2026-07-28 with the tasks extension), the call becomes a task: the host waits for the
+  result and hands it to you. Don't poll.
+- Otherwise the call returns a task stub, `{"taskId": ..., "status": "working"}`. Call
+  `task_result(task_id=...)` right away and repeat while it says `"working"`. Each call
+  waits up to 50 seconds for the result on the server, so don't sleep between calls.
+  After about 10 calls, tell the user the query is still running and give them the taskId.
 
 ## Presenting Results — Citation and Evidence Preservation
 
