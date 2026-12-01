@@ -1,7 +1,7 @@
 # Plex Search REST API: endpoint reference
 
 Base URLs: `https://plexsearch.com/api` (production) and `https://beta.plexsearch.com/api` (beta). Every call needs
-the header `x-api-key: <PLEX_API_KEY>` except `GET /version`.
+the header `x-api-key: YOUR_API_KEY` except `GET /version`.
 
 Versions change often. Check what a host runs with `GET /version`, and when something below disagrees with the
 server, trust `GET /openapi.json` (needs the key; also browsable at `/api/ui/`). Last checked against production
@@ -183,7 +183,7 @@ Run the search with the settings you want first; the `search_id` carries them.
 Beta runs newer software than production and has at times had different categories, ID schemes and endpoints. At
 the last check (production 10.0.97, beta 10.0.100) the two published the same endpoints and categories and
 resolved the same IDs. Don't assume that holds: check `/version` and `/categories` on the host you use, and
-resolve IDs there. Beta has returned 504 at night when offline. `PLEX_API_KEY` works on both.
+resolve IDs there. Beta has returned 504 at night when offline. The same API key works on both.
 
 ## 9. Errors
 

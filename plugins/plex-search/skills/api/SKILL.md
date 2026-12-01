@@ -6,7 +6,7 @@ description: >
   loops over entities, tables or files, scripts, notebooks or pipelines, exact search settings (categories, top N,
   sim_type, sim_threshold), set members, evidence paths, exports, or checking an AI answer against Plex's ranked
   results, or sending a question to the Plex guide or search-analyst agent from code. Also use it when the user
-  mentions the Plex API or PLEX_API_KEY, or asks to update old Plex client code (plex.search, plex.resolve,
+  mentions the Plex API or a Plex API key, or asks to update old Plex client code (plex.search, plex.resolve,
   simType). Not needed for one conversational Plex question.
 ---
 
@@ -45,31 +45,22 @@ Don't build a table by copying results out of an agent's prose; run the searches
 
 ## First: can you reach the API from here?
 
-REST needs three things: a key, network access to `plexsearch.com`, and Python with `requests`. Check before planning REST work:
+REST calls need the user's Plex API key, which you never handle. So the REST work is code you write and
+the user runs, with their own key, where they have network access and Python with `requests`.
+`GET https://plexsearch.com/api/version` needs no key, so you can use it to check that the API is reachable.
 
-1. **Key.** `PLEX_API_KEY` set in the environment (see Setup). Don't ask for the key to be pasted into the chat.
-2. **Network and Python.** Running code at all, and `GET https://plexsearch.com/api/version` answering, which
-   needs no key.
-
-If any is missing (common in a claude.ai chat, a sandbox without network access, or a machine where the key isn't
-set), say which one, then fall back to the Plex MCP tools for what they can do, and say what that costs: no
-files, fewer results, settings that may not be applied exactly. If the user wants the data, give them a script
-that uses the sample client (see "Writing the client code") to run where they have a key and network access.
+When the user wants an answer in the conversation rather than data, use the Plex MCP tools instead, and say
+what that costs: no files, fewer results, settings that may not be applied exactly.
 
 ## Setup
 
-**Key.** Read it from the `PLEX_API_KEY` environment variable and send it as the header `x-api-key: <key>`.
-Treat it like a password: never print, echo or log it, never put it in a URL (the `api_key` query parameter
-exists; don't use it), never pass it on a command line (it lands in shell history), and never paste it into files
-you write.
+**Key.** The user's API key comes from the Plex Search web app, **Profile → API Key**, and is sent as the
+header `x-api-key`. Treat it like a password:
 
-- If `PLEX_API_KEY` is empty in your shell but the user has set it, the app or shell was started before the
-  variable existed. Restarting it fixes that. In PowerShell, `$env:PLEX_API_KEY = [Environment]::GetEnvironmentVariable("PLEX_API_KEY","User")`
-  loads it into the current shell.
-- Don't take a key out of an MCP configuration or the plugin's settings for REST calls. Use only the key the
-  user set for REST.
-- No key at all: ask the user to copy it from the Plex Search web app, **Profile → API Key**, and set
-  `PLEX_API_KEY` themselves.
+- Don't ask for it in the chat, and don't read, print or copy it from anywhere on the machine.
+- In code you write, use the placeholder `YOUR_API_KEY` and tell the user to put their key in place of it, or
+  supply it however they keep secrets.
+- Never put a key in a URL (the `api_key` query parameter exists; don't use it) or on a command line.
 
 **Hosts.**
 
@@ -87,15 +78,14 @@ seems wrong, compare against `GET /api/openapi.json` (needs the key), which matc
 
 Use Plex's published sample client rather than writing your own. Download
 `https://plexsearch.com/api_client.py` and `https://plexsearch.com/sseclient.py` into the same
-folder (the developer page links them). It needs only `requests`, reads the key from
-`PLEX_API_KEY`, and encodes the rules below: one term per resolve, options in the query string,
+folder (the developer page links them). It needs only `requests` and encodes the rules below: one term per resolve, options in the query string,
 the 201/202 retry, client-side category filtering, retries and the 4-request cap, the
 `search_id` hand-off, and agent calls with history.
 
 ```python
 from api_client import Plex
 
-plex = Plex()                     # production; Plex("beta") or Plex("https://<cell>.plexsearch.com")
+plex = Plex(key="YOUR_API_KEY")   # production; Plex("beta", key=...) or a cell URL
 ids = plex.resolve_terms(["aspirin", "BRD4", "lung cancer"])
 res = plex.search(["unichem:161671"], categories=["target"], top=10)   # server's default similarity
 paths = plex.evidence(None, "entrezgene:5743", search_id=res["search_id"])
