@@ -55,7 +55,7 @@ what that costs: no files, fewer results, settings that may not be applied exact
 ## Setup
 
 **Key.** The user's API key comes from the Plex Search web app, **Profile → API Key**, and is sent as the
-header `x-api-key`. Treat it like a password:
+header `x-api-key`. Keep it secret:
 
 - Don't ask for it in the chat, and don't read, print or copy it from anywhere on the machine.
 - In code you write, use the placeholder `YOUR_API_KEY` and tell the user to put their key in place of it, or
