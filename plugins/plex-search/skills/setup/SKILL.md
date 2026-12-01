@@ -36,17 +36,17 @@ Tell the user to add Plex as a custom connector. Do not try to write a config fi
 The `plex-search` plugin declares the Plex MCP server itself (server name `plex`), so there is
 no config file to edit.
 
-1. When the user enables the plugin, Claude Code asks for two values:
-   - **Plex MCP server URL**: `https://plexsearch.com/mcp` (the default), or
-     `https://<cell>.plexsearch.com/mcp` if their organization has its own cell.
+1. The plugin connects to `https://plexsearch.com/mcp`. When the user enables it, Claude Code asks
+   for one optional value:
    - **Plex API key (optional)**: leave it empty to sign in with OAuth (recommended). Only for
      a machine that can't open a browser, the user pastes the key from Plex Search >
      Profile > API Key. Claude Code stores it in the system's secure storage and sends it as
      the `x-api-key` header. Do not ask for the key in the chat, and do not read or print it.
 2. With no API key, tell the user to run `/mcp`, select `plex`, and sign in to Plex in the
    browser.
-3. To change the URL later, the user opens `/config` (the plugin's options are listed there)
-   or `/plugin` and reconfigures `plex-search`.
+3. If the user's organization has its own cell, add that server too:
+   `claude mcp add --transport http plex-<cell> https://<cell>.plexsearch.com/mcp`, then `/mcp`
+   to sign in. Use the cell's server for that organization's data.
 
 ## Verify Connection
 
