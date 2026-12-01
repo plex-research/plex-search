@@ -54,7 +54,7 @@ REST needs three things: a key, network access to `plexsearch.com`, and Python w
 If any is missing (common in a claude.ai chat, a sandbox without network access, or a machine where the key isn't
 set), say which one, then fall back to the Plex MCP tools for what they can do, and say what that costs: no
 files, fewer results, settings that may not be applied exactly. If the user wants the data, give them a script
-that uses `requests` (see "Writing the client code") to run where they have a key and network access.
+that uses the sample client (see "Writing the client code") to run where they have a key and network access.
 
 ## Setup
 
@@ -66,8 +66,8 @@ you write.
 - If `PLEX_API_KEY` is empty in your shell but the user has set it, the app or shell was started before the
   variable existed. Restarting it fixes that. In PowerShell, `$env:PLEX_API_KEY = [Environment]::GetEnvironmentVariable("PLEX_API_KEY","User")`
   loads it into the current shell.
-- Don't take a key out of an MCP configuration file for REST calls. Those entries usually hold a reference such as
-  `${PLEX_API_KEY}`, or a key the REST API may reject.
+- Don't take a key out of an MCP configuration or the plugin's settings for REST calls. Use only the key the
+  user set for REST.
 - No key at all: ask the user to copy it from the Plex Search web app, **Profile → API Key**, and set
   `PLEX_API_KEY` themselves.
 
@@ -85,38 +85,26 @@ seems wrong, compare against `GET /api/openapi.json` (needs the key), which matc
 
 ## Writing the client code
 
-There is no client bundled with this skill. Write the calls with `requests`, following the rules
-below, or start from the sample client on the Plex developer page: download
+Use Plex's published sample client rather than writing your own. Download
 `https://plexsearch.com/api_client.py` and `https://plexsearch.com/sseclient.py` into the same
-folder (`resolve_ids`, `search_results`, `agent_results`, `save_results`). Check what you use
-from it against the rules below; the rules win where they differ.
-
-A minimal resolve and search:
+folder (the developer page links them). It needs only `requests`, reads the key from
+`PLEX_API_KEY`, and encodes the rules below: one term per resolve, options in the query string,
+the 201/202 retry, client-side category filtering, retries and the 4-request cap, the
+`search_id` hand-off, and agent calls with history.
 
 ```python
-import os, time, requests
-BASE = "https://plexsearch.com/api"           # beta: https://beta.plexsearch.com/api
-s = requests.Session()
-s.headers.update({"x-api-key": os.environ["PLEX_API_KEY"], "content-type": "application/json"})
+from api_client import Plex
 
-def resolve(term, category=None):              # one term per request (rule 2)
-    r = s.post(f"{BASE}/suggestions", params={"category": category} if category else None, json={"terms": [term]})
-    r.raise_for_status()
-    return (r.json() or [None])[0]
-
-def search(ids, categories, top=10, **opts):   # options in the query string (rule 4)
-    params = {"page_size": top, **opts}
-    while True:                                # 201/202: still computing (rule 6)
-        r = s.post(f"{BASE}/search", params=params, json={"ids": ids}, timeout=120)
-        if r.status_code == 200:
-            data = r.json()
-            break
-        if r.status_code not in (201, 202):
-            r.raise_for_status()
-        time.sleep(3)
-    data["results"] = {c: v[:top] for c, v in (data.get("results") or {}).items() if c in categories}  # rule 9
-    return data                                 # keep data["search_id"] for evidence/export (rule 13)
+plex = Plex()                     # production; Plex("beta") or Plex("https://<cell>.plexsearch.com")
+ids = plex.resolve_terms(["aspirin", "BRD4", "lung cancer"])
+res = plex.search(["unichem:161671"], categories=["target"], top=10)   # server's default similarity
+paths = plex.evidence(None, "entrezgene:5743", search_id=res["search_id"])
+answer = plex.ask_analyst("Identify the primary targets of this compound.", ids=["unichem:161671"])
 ```
+
+`python3 api_client.py --help` lists the same operations as a command line (`resolve`, `search`,
+`evidence`, `export`, `ask`, `version`, ...; `--host beta` for beta). Where the client and the rules
+below disagree, the rules win; tell the user.
 
 **One search per entity.** Passing several IDs to one search request runs a single
 *combined* search with one joint ranking. When the user wants results for each entity (top targets of each of
@@ -125,8 +113,9 @@ def search(ids, categories, top=10, **opts):   # options in the query string (ru
 Every client call returns plain dicts and lists, so save large results to a file and summarize them rather than
 printing raw JSON into the conversation.
 
-**Code you hand to the user must run on its own.** Put the few calls they need in their script
-(or next to it, as the sample client), not in a file that only exists in this session.
+**Code you hand to the user must run on its own.** Ship `api_client.py` and `sseclient.py` next to
+their script (or write the few calls they need with `requests`), not a file that only exists in this
+session.
 
 **Long jobs.** First searches of rarely searched IDs can take minutes each, and an agent takes minutes per
 question. Write the work as a script that prints a line per entity as it finishes and appends each finished

@@ -1,6 +1,6 @@
 {
   "name": "plex-search",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Skills for using the Plex Search MCP server and REST API — entity resolution, scientific search, AI-guided research analysis, and scripted API access.",
   "author": {
     "name": "Plex Research",
@@ -16,5 +16,32 @@
     "search",
     "mcp"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "documentationUrl": "https://plexsearch.com/docs",
+  "mcpServers": {
+    "plex": {
+      "type": "http",
+      "url": "${user_config.mcp_url}",
+      "headers": {
+        "x-api-key": "${user_config.api_key}"
+      }
+    }
+  },
+  "userConfig": {
+    "mcp_url": {
+      "type": "string",
+      "title": "Plex MCP server URL",
+      "description": "https://plexsearch.com/mcp, or https://<cell>.plexsearch.com/mcp if your organization has its own Plex cell.",
+      "default": "https://plexsearch.com/mcp",
+      "required": true
+    },
+    "api_key": {
+      "type": "string",
+      "title": "Plex API key (optional)",
+      "description": "Leave empty to sign in with OAuth in the browser (recommended). Otherwise paste the key from Plex Search > Profile > API Key; it is sent as the x-api-key header.",
+      "sensitive": true,
+      "required": false
+    }
+  },
+  "privacyPolicyUrl": "https://plexresearch.com/privacy-policy"
 }

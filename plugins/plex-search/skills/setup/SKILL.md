@@ -1,8 +1,8 @@
 ---
 name: setup
 description: >
-  Connect to the Plex Search MCP server. In Claude Code, walks through server URL,
-  authentication method (OAuth, or an API key as a fallback), and writes the mcpServers config entry.
+  Connect to the Plex Search MCP server. In Claude Code, the plugin declares the server and
+  walks the user through its URL and sign-in (OAuth, or an optional API key).
   In claude.ai or Cowork, walks through adding Plex as a custom connector.
   Use when user says "set up plex", "connect to plex", "configure plex mcp", or
   needs to add/change their Plex MCP connection.
@@ -12,10 +12,8 @@ description: >
 
 Connect Claude to the Plex Search platform. The steps depend on where Claude runs:
 
-- **Claude Code** (CLI, IDE, desktop Code tab): write an `mcpServers` entry. See "Gather
-  Information" and the sections after it.
-- **claude.ai or Cowork**: there is no local config file to write. Add Plex as a custom
-  connector instead. See "claude.ai and Cowork" below.
+- **Claude Code** (CLI, IDE, desktop Code tab): the plugin provides the server. See "Claude Code".
+- **claude.ai or Cowork**: add Plex as a custom connector. See "claude.ai and Cowork" below.
 
 If you are not sure which one the user is in, ask.
 
@@ -35,66 +33,24 @@ Tell the user to add Plex as a custom connector. Do not try to write a config fi
 
 ## Claude Code
 
-## Gather Information
+The `plex-search` plugin declares the Plex MCP server itself (server name `plex`), so there is
+no config file to edit.
 
-Ask the user for:
-
-1. **Cell name** (optional) — their organization's Plex cell name.
-   - If provided: MCP URL is `https://<cell>.plexsearch.com/mcp`
-   - If not provided (default production): `https://plexsearch.com/mcp`
-
-2. **Authentication method** — how they authenticate with Plex:
-   - **OAuth** (recommended): Claude Code opens a browser to sign in to Plex the first time
-     it connects. No key goes in the config.
-   - **API key**: only if they cannot use OAuth, for example on a headless machine.
-
-3. **Server name** — what to call this MCP entry in their config.
-   - Default: `plex` (or `plex-<cell>` if cell-specific)
-
-## Write Configuration
-
-Add an entry to `~/.claude.json` under `mcpServers`:
-
-### OAuth authentication (recommended)
-
-```json
-{
-  "mcpServers": {
-    "plex": {
-      "type": "http",
-      "url": "https://plexsearch.com/mcp"
-    }
-  }
-}
-```
-
-After the restart, run `/mcp`, select the server, and sign in to Plex in the browser.
-
-### API key authentication
-
-```json
-{
-  "mcpServers": {
-    "plex": {
-      "type": "http",
-      "url": "https://plexsearch.com/mcp",
-      "headers": {
-        "x-api-key": "YOUR_API_KEY"
-      }
-    }
-  }
-}
-```
-
-Write the entry with the placeholder `YOUR_API_KEY`. Tell the user to open `~/.claude.json` and
-replace the placeholder with their key themselves (Plex Search > Profile > API Key). Do not ask
-for the key in the chat, and do not read, print or copy it.
-
-Use `https://<cell>.plexsearch.com/mcp` as the URL if the user gave a cell name.
+1. When the user enables the plugin, Claude Code asks for two values:
+   - **Plex MCP server URL**: `https://plexsearch.com/mcp` (the default), or
+     `https://<cell>.plexsearch.com/mcp` if their organization has its own cell.
+   - **Plex API key (optional)**: leave it empty to sign in with OAuth (recommended). Only for
+     a machine that can't open a browser, the user pastes the key from Plex Search >
+     Profile > API Key. Claude Code stores it in the system's secure storage and sends it as
+     the `x-api-key` header. Do not ask for the key in the chat, and do not read or print it.
+2. With no API key, tell the user to run `/mcp`, select `plex`, and sign in to Plex in the
+   browser.
+3. To change the URL later, the user opens `/config` (the plugin's options are listed there)
+   or `/plugin` and reconfigures `plex-search`.
 
 ## Verify Connection
 
-In Claude Code, tell the user to restart Claude Code after writing the config. Then test with:
+Test with:
 
 ```
 Use the plex resolve tool to look up "aspirin"
