@@ -115,15 +115,15 @@ Settings → Connected Apps → add MCP server manually:
 | `guide_agent` | Exploratory natural language research questions | No (resolves internally) |
 | `search_analyst` | Structured analysis with evidence grounding | Yes |
 | `resolve` | Convert names/symbols/IDs to Plex IDs | — |
-| `task_result` | Poll for the result of a long-running `guide_agent`/`search_analyst` call that returned a task stub — poll at most once per 60s | — |
+| `task_result` | Fallback for clients without MCP tasks: wait for the result of a `guide_agent`/`search_analyst` call that returned a task stub | — |
 
-> **Async task model:** `guide_agent` and `search_analyst` return a task stub immediately — `{"taskId": "...", "status": "working", "message": "..."}`. Call `task_result(task_id=<taskId>)` every 30–60 seconds to poll; after a few polls without completion, give the user the `taskId` and ask them to prompt again later.
+> **Long-running calls:** `guide_agent` and `search_analyst` run from minutes to hours. On clients that support MCP tasks (protocol 2026-07-28 with the tasks extension, e.g. Claude Code v2.1.304+), the call returns a task object and the host waits for the result; no polling. Other clients get a task stub, `{"taskId": "...", "status": "working"}`: call `task_result(task_id=<taskId>)` right away and repeat while it says `"working"`. Each call waits up to 50 seconds on the server, so don't sleep between calls. After about 10 calls, give the user the `taskId` and say the query is still running.
 
 ## MCP Prompts
 
 | Prompt | Description |
 |---|---|
-| `task_polling_instructions` | Explains the task stub / polling contract to the LLM client |
+| `task_polling_instructions` | Explains the task-stub fallback (`task_result`) to clients without MCP tasks |
 
 ## Skills (Claude Code)
 

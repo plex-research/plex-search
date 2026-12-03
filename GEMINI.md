@@ -26,14 +26,14 @@ Category notes:
 Match quality: `resolved-definitive` > `resolved` > `keyword` > `completion` > `fts`
 
 ### guide_agent
-Exploratory research assistant. Accepts natural language queries, resolves entities internally, runs iterative search loops. Long-running: typically 5–30 minutes, but complex queries may run for hours. **Returns a task stub immediately — poll via `task_result`.**
+Exploratory research assistant. Accepts natural language queries, resolves entities internally, runs iterative search loops. Long-running: typically 5–30 minutes, but complex queries may run for hours. **Runs as an MCP task where the client supports it; otherwise returns a task stub — see `task_result`.**
 
 - `query`: natural language research question
 - `ids` (optional): pre-resolved Plex IDs
 - `limit_categories` (optional): restrict to specific data categories
 
 ### search_analyst
-Structured analysis over pre-executed search results. Requires valid Plex IDs from `resolve`. All IDs must be same category. Long-running: typically 1–2 minutes, but complex queries may run longer. **Returns a task stub immediately — poll via `task_result`.**
+Structured analysis over pre-executed search results. Requires valid Plex IDs from `resolve`. All IDs must be same category. Long-running: typically 1–2 minutes, but complex queries may run longer. **Runs as an MCP task where the client supports it; otherwise returns a task stub — see `task_result`.**
 
 - `query`: what to analyze
 - `ids`: Plex IDs from resolve
@@ -42,7 +42,7 @@ Structured analysis over pre-executed search results. Requires valid Plex IDs fr
 - `find_related` (optional): discover related entities beyond direct matches
 
 ### task_result
-Get the result of a long-running `guide_agent` or `search_analyst` call that returned a task stub (`{"taskId": ..., "status": "working"}`).
+Fallback for clients without MCP tasks. Clients on protocol 2026-07-28 with the tasks extension get a task object and the host waits for the result, so they never need this. Otherwise, get the result of a `guide_agent` or `search_analyst` call that returned a task stub (`{"taskId": ..., "status": "working"}`).
 
 - `task_id`: the `taskId` from the task stub
 - `wait_seconds` (optional, default and maximum 50): each call waits this long on the server for the result and returns as soon as it is ready
