@@ -1,6 +1,7 @@
-# Plex MCP
+# Plex Search
 
-LLM tool plugins for the [Plex Search](https://plexsearch.com) scientific research platform.
+LLM tool plugins for the [Plex Search](https://plexsearch.com) scientific research platform: the Plex
+MCP server for conversational research, and the Plex Search REST API for scripts, notebooks and batch work.
 
 ## Quick Start
 
@@ -131,7 +132,30 @@ Settings → Connected Apps → add MCP server manually:
 | **Setup** | `/plex-search:setup` | Configure MCP server connection |
 | **Search** | `/plex-search:search` | Guide for `guide_agent` and `search_analyst` |
 | **Resolve** | `/plex-search:resolve` | Entity resolution — names to Plex IDs |
-| **API** | `/plex-search:api` | Plex Search REST API with a tested Python client — batches, scripts, notebooks, exact search settings, exports |
+| **API** | `/plex-search:api` | Plex Search REST API — batches, scripts, notebooks, exact search settings, exports |
+
+## REST API
+
+The same knowledge graph is available as structured JSON at `https://plexsearch.com/api` (or
+`https://<cell>.plexsearch.com/api`). Use it instead of the MCP tools when the work is data rather than
+conversation: more than a few entities, tables or files, scripts and pipelines, exact search settings
+(`sim_type`, `sim_threshold`, page size), evidence paths, networks or exports.
+
+| Endpoint | Use for |
+|---|---|
+| `POST /suggestions` | Resolve one name, symbol, SMILES or external ID to Plex IDs |
+| `POST /search` | Ranked results for Plex IDs, per category; poll until status 200 |
+| `GET /entity/{id}`, `/members/{id}`, `/neighbors/{id}` | Entity records, set members, neighbors |
+| `/evidence`, `/network`, `/connected`, `/export` | Results for a finished search's `search_id` |
+| `POST /chat` (older builds: `POST /search` with `messages`) | Send a question to the guide or search-analyst agent from code |
+| `GET /version`, `/categories`, `/datasets` | Server version and metadata |
+
+Every call except `GET /version` needs the `x-api-key: YOUR_API_KEY` header (Profile → API Key). Each host
+publishes an interactive reference for its running version at `/api/ui/`.
+
+The `api` skill ([SKILL.md](plugins/plex-search/skills/api/SKILL.md),
+[endpoint reference](plugins/plex-search/skills/api/references/endpoints.md)) covers when to use REST instead
+of MCP, request and polling rules, and the differences between versions.
 
 ## MCP Server URLs
 

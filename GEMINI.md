@@ -1,6 +1,6 @@
-# Plex Search MCP Tools
+# Plex Search
 
-Connect to the Plex Search scientific research platform via MCP.
+Connect to the Plex Search scientific research platform via MCP, or call its REST API from code.
 
 ## Setup
 
@@ -54,3 +54,13 @@ Get the result of a long-running `guide_agent` or `search_analyst` call that ret
 **Exploratory**: `guide_agent(query="What targets are associated with EGFR inhibitors?")`
 
 **Structured**: `resolve(terms=["imatinib"], category="compound")` → `search_analyst(query="...", ids=[...])`
+
+## REST API
+
+For data rather than conversation (more than a few entities, tables, files, scripts, exact search settings,
+exports), call the REST API at `https://plexsearch.com/api` (or `https://<cell>.plexsearch.com/api`) with the
+header `x-api-key: YOUR_API_KEY`. Main endpoints: `POST /suggestions` (resolve one term per request),
+`POST /search` (ranked results; repeat the identical request until status 200), `/evidence`, `/network`,
+`/connected` and `/export` (take a finished search's `search_id`), and `POST /chat` (the guide or search-analyst
+agent). Each host documents its running version at `/api/ui/`. Full reference:
+https://github.com/plex-research/plex-search/blob/main/plugins/plex-search/skills/api/references/endpoints.md
