@@ -23,16 +23,28 @@ into Plex IDs needed by `search_analyst`.
 
 - `terms` (required): array of names/identifiers to resolve
   ```
-  resolve(terms=["imatinib", "aspirin", "CHEMBL941"])
+  resolve(terms=["imatinib"])
   ```
 - `category` (optional): constrain to a specific entity type
-- `limit` (optional): max candidates per term, default 15
+- `limit` (optional): max candidates per term, default 15 in the MCP tool (the REST API's
+  `/suggestions` returns up to 150 when no limit is given). **Applies only to a single term.**
+
+### One term or several?
+
+- **One term:** you get a ranked list of candidates (up to `limit`). Use this whenever you need to
+  choose among candidates: an ambiguous name, a gene symbol that is also an alias, or a profile search
+  under `gds` / `proteomic-profile`.
+- **Several terms:** you get **only the top match for each term**, and `limit` is ignored
+  (`resolve(["EGFR", "BRAF"], limit=10)` returns one candidate each). There is no list to choose from,
+  so check each match's title. If the terms belong to different categories (a compound and a gene),
+  some come back with **no ID** even though each resolves alone (`["aspirin", "EGFR"]` returns only EGFR).
+  Batch only terms of one category whose top match you will accept.
 
 ## Category-Specific Behavior
 
 | Category | Accepts | Returns | Notes |
 |---|---|---|---|
-| `"compound"` | Names, SMILES, InChI, ChEMBL IDs | Compound records | Broadest input flexibility |
+| `"compound"` | Names, SMILES, InChI, ChEMBL IDs, DrugBank IDs | Compound records | Broadest input flexibility |
 | `"target"` | Gene symbols, Entrez Gene IDs | Target records | Use official HGNC symbols |
 | `"gds"` | Gene symbols | **Expression profile** records | NOT gene targets — RNA expression profiles, includes Perturb-Seq |
 | `"proteomic-profile"` | Compound names | **Proteomic profile** records | NOT gene/compound entities — spans `moaa` and `decrypte` datasets |
@@ -43,6 +55,23 @@ These return **profile records**, not the gene/target/compound entities themselv
 asks about gene expression data (including Perturb-Seq) or proteomic profile data, resolve
 against these categories to get the correct profile IDs. There is no separate `gwps` category —
 Perturb-Seq profiles are returned under `gds`.
+
+- **Records say `geneset`.** The records these categories return have `category: "geneset"` (gds
+  records carry the tag `gds`), not `"gds"` or `"proteomic-profile"`. Don't filter them by
+  `category == "gds"`.
+- **Direction is part of the ID.** Expression signatures usually come as two IDs, one per
+  direction: `|up` (up-regulated genes) and `|dn` (down-regulated genes), e.g.
+  `perturbatlas:Perturb_15370|up` and `perturbatlas:Perturb_15370|dn`. Always keep the suffix: the
+  bare ID is not a valid Plex ID and fails everywhere. Search each direction as its own ID. Some
+  gene sets have no direction from their source (a list of "responding" or "significant" genes);
+  they have no suffix and no opposite-direction partner, so don't assume every signature has one.
+- **Set size.** A record's `members` field is the full number of genes that passed the source's
+  statistical filter (often thousands). Plex uses at most about 200 of them for most gene sets
+  (the top or bottom genes by magnitude / log fold change), so set sizes stay similar across the
+  graph; the member list from the REST API (`/members/{id}`) is that capped list. Neither number is
+  wrong, and no request returns the full list.
+- **In search results,** expression signatures (phenocopiers) appear under `gds`. The `geneset`
+  results have been gene-fusion pairs (e.g. `TP53--WBP11`), not expression signatures.
 
 ## Interpreting Results
 
@@ -66,8 +95,11 @@ names, synonyms, or external IDs.
 # Resolve a compound by name
 resolve(terms=["imatinib"], category="compound")
 
-# Resolve multiple targets by gene symbol
+# Resolve several targets at once: top match per term only (see "One term or several?")
 resolve(terms=["EGFR", "BRAF", "KRAS"], category="target")
+
+# Compare candidates for one ambiguous term
+resolve(terms=["CD20"], category="target", limit=10)
 
 # Resolve without category (searches all types)
 resolve(terms=["aspirin"])
@@ -104,8 +136,11 @@ compound returns `"id": "unichem:161671"`).
 ```
 
 ### Batch resolution
-Resolve multiple entities in a single call rather than one at a time:
+Several well-known names of one category can go in a single call, accepting the top match for each:
 ```
 resolve(terms=["imatinib", "dasatinib", "nilotinib"], category="compound")
 ```
-All IDs returned can then be passed together to `search_analyst` if they share the same category.
+Check every returned title, and re-resolve any term with no ID, or a doubtful match, on its own to
+see its candidates. Don't mix categories in one call. The IDs can then be passed together to
+`search_analyst` if they share the same category. For more than a handful of terms, use the REST
+API (see the api skill) rather than MCP calls.

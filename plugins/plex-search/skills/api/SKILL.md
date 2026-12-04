@@ -95,7 +95,7 @@ def resolve(term, category=None):               # one term per request (rule 2)
     return (r.json() or [None])[0]
 
 def search(ids, categories, top=10, **opts):    # options in the query string (rule 4)
-    params = {"page_size": top, **opts}
+    params = {"page_size": top, "limit_categories": list(categories), **opts}
     while True:                                 # 201/202: still computing (rule 6)
         r = s.post(f"{BASE}/search", params=params, json={"ids": ids}, timeout=120)
         if r.status_code == 200:
@@ -133,10 +133,12 @@ OpenAPI spec, and tell the user.
    `entrezgene:23476` (BRD4), `mondo:0008903` (lung cancer). Old forms such as `chembl:CHEMBL25` or
    `compound:CHEMBL25` return 400. ID schemes change between releases and can differ between hosts, so resolve
    on the host you will search, and re-resolve IDs saved from an older run if a search rejects them.
-2. **Resolve one term per request.** `POST /api/suggestions` with several terms returns a match for the first
-   and nothing for the rest (`["aspirin","BRD4","lung cancer"]` returns only aspirin). One term per request
-   resolves all three. Optional query parameters: `category` (e.g. `compound`, `target`, `disease`),
-   `organism` (targets), `limit` (candidates), `compact=true`.
+2. **Resolve one term per request.** `POST /api/suggestions` with several terms returns at most the top match
+   per term and ignores `limit`, and when the terms are of different categories some come back with no `id`
+   (`["aspirin","EGFR"]` on 10.0.105 returns only EGFR; older builds matched only the first term). One term
+   per request resolves every term and returns the full candidate list (150 by default). Optional query
+   parameters: `category` (e.g. `compound`, `target`, `disease`), `organism` (targets), `limit` (candidates),
+   `compact=true`.
 3. **Check match quality.** Each match has `match-type`, strongest first: `resolved-definitive`, `resolved`,
    `keyword`, `completion` (prefix), `fts` (full text). Look at the title of anything weaker than `keyword`;
    pass `category` when a term is ambiguous.
@@ -154,10 +156,12 @@ OpenAPI spec, and tell the user.
    (fields vary by category; the name is `entity.title`, not `name`; there is no `ordinal`).
 8. **Paging.** Repeat the request with `page_token=<value from the last page>` in the query string.
    `search_id` in the body instead of `ids` reuses a finished search.
-9. **Categories: filter in your code.** Valid names come from `GET /api/categories` and can differ by host and
-   release. Don't rely on `limit_categories` to filter: current servers (10.0.x) return every category whatever
-   it says, so keep only the categories you want. Category names are singular: `target`,
-   not `targets`.
+9. **Categories: ask for them, and filter in your code too.** Valid names come from `GET /api/categories` and
+   can differ by host and release. Production 10.0.105 honors `limit_categories` (repeat it for several), which
+   keeps responses small; builds up to 10.0.97 returned every category whatever it said, so also keep only the
+   categories you want in code. Category names are singular: `target`, not `targets`. Expression signatures
+   (phenocopiers) come back under the key `gds`; `geneset` has held gene-fusion pairs (see
+   `references/endpoints.md`, "Gene sets and expression signatures").
 10. **Similarity settings change the results, so don't choose them silently.** By default, compound searches
     include structurally similar compounds, so a compound's top targets can come from its analogs. For aspirin,
     the default puts ESR2 and ESR1 on top; `sim_type=ecfp4&sim_threshold=0.4` puts PTGS2 and PTGS1 there; turning
@@ -173,16 +177,16 @@ OpenAPI spec, and tell the user.
     saying the request "could not be satisfied" (CloudFront) mean back off and retry.
 13. **Evidence, network, connected and export take a `search_id`.** Run the search first, then send its
     `search_id` (same similarity settings as the search you are following up). These endpoints never start a
-    search: the old body `{"search_params": {...}}` returns 400, an unknown or expired `search_id` returns 404,
-    and 202 means the search is still running. Their parameters (`target_id`, `export_format`, ...) are refused
-    by `/search`.
+    search: the old body `{"search_params": {...}}` returns 400, an unknown or expired `search_id` returns 404
+    (400 if it isn't a UUID), and 202 means the search is still running. Their parameters (`target_id`,
+    `export_format`, ...) are refused by `/search`.
 
 ## Other endpoints
 
 | Need | Call |
 | --- | --- |
 | Stored record for one ID | `GET /api/entity/{id}` (400 with `unknown_ids` if it doesn't exist) |
-| Members of a gene set or compound set | `GET /api/members/{id}` (list of IDs) |
+| Members of a gene set or compound set | `GET /api/members/{id}` (list of IDs; for most gene sets at most about 200, the top genes Plex uses, while the record's `members` field is the full size of the source signature; no request returns more). Expression-signature IDs end in `\|up` or `\|dn` and fail without it |
 | Path from query IDs to one result | `POST /api/evidence` `{"search_id", "target_id", "limit"?, "datasets_filter"?}` |
 | Network or connected entities by category | `POST /api/network` `{"search_id", "target_category"}` / `POST /api/connected` `{"search_id", "category", "datasets_filter"?}` |
 | CSV, TSV or Excel file of results | `POST /api/export` `{"search_id", "export_format": "csv" \| "tsv" \| "xlsx", "limit"?}` (every category) |
@@ -242,6 +246,10 @@ The mechanics:
    text after each `message_start`, and stop at a `message_stop` whose `stopReason` is `end_turn`.
    `content_block_start` events with `toolUse.name` show the searches it runs.
    Where event streams are blocked, poll `GET /api/stream/{stream_id}?mode=poll&last_event_id=...` instead.
+   A poll returns an object, `{"events": [...], "done", "stream_id", "last_event_id"}`; each event has the name
+   in `type` and the payload under `data`, so the end is an event with `type == "message_stop"` and
+   `data.stopReason == "end_turn"` (or `done: true`). Code that looks for `stopReason` at the top of an event
+   never sees the end and polls forever.
 3. `DELETE /api/stream/{stream_id}` stops the turn and any sub-agents.
    `POST /api/agent/{agent_id}/cancel` is deprecated.
 
